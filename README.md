@@ -41,3 +41,16 @@ Please view the detailed architectural specifications within the `/docs` folder:
 
 ## Launching to Production
 Follow the **[Production Launch Checklist](./docs/PRODUCTION_LAUNCH_CHECKLIST.md)** exactly before distributing to customers to ensure secure CORS configuration, proper environment proxies, and applied DB migrations.
+
+## Engineering review
+
+| Implementation area | Code or documentation |
+| --- | --- |
+| Web and API applications | [`apps`](apps) |
+| Workflow documentation | [`docs`](docs) |
+| Local service topology | [`docker-compose.yml`](docker-compose.yml) |
+| Developer commands | [`Makefile`](Makefile) |
+
+Use test leads and draft-only workflows. Review provenance and authorization before any live outreach.
+
+For code review, open a scoped [issue](https://github.com/JSR2406/SALES-GENERATION-AI-AGENT-/issues) or [pull request](https://github.com/JSR2406/SALES-GENERATION-AI-AGENT-/pulls) with a reproducible case and the relevant verification result.
