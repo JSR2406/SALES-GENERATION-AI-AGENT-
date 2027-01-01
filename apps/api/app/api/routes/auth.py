@@ -4,6 +4,9 @@ from pydantic import BaseModel, EmailStr
 from app.core.supabase import supabase
 from app.core.security import get_password_hash, verify_password, create_access_token
 from typing import Dict, Any
+from uuid import uuid4
+from datetime import datetime, timezone
+from app.api.deps import require_configured_secret
 
 router = APIRouter()
 
@@ -29,6 +32,9 @@ async def register(user_in: UserRegister):
     
     # Insert into Supabase
     user_data = {
+        "id": str(uuid4()),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
         "email": user_in.email,
         "hashed_password": hashed,
         "full_name": user_in.full_name,
@@ -44,9 +50,10 @@ async def register(user_in: UserRegister):
 
 @router.post("/login")
 async def login(user_in: UserLogin):
+    require_configured_secret()
     # Fetch user
     response = supabase.table("users").select("*").eq("email", user_in.email).execute()
-    if not response.data:
+    if not response.data or not response.data[0].get("is_active", False):
         raise HTTPException(status_code=400, detail="Invalid credentials")
     
     user = response.data[0]

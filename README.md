@@ -2,14 +2,14 @@
 
 ![React](https://img.shields.io/badge/React-18-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.111-blue) ![LangGraph](https://img.shields.io/badge/LangGraph-Production-orange)
 
-## 🚀 Live Production Deployment
+## Historical deployment links (not verified for this revision)
 - **Web Application**: [https://web-m9w0vykcw-invicis-projects.vercel.app](https://web-m9w0vykcw-invicis-projects.vercel.app)
 - **API Backend**: [https://autonomous-agent-api.onrender.com](https://autonomous-agent-api.onrender.com)
 
-A modular, production-oriented multi-tenant SaaS for driving autonomous B2B cold outreach leveraging LLMs and Agentic Workflows.
+Current review checkpoint: authenticated dry-run campaign workflow using fictional fixtures. No real contact collection, paid model calls or outbound delivery. Historical URLs above are not evidence that the reviewed revision is deployed.
 
 ## Overview
-This platform allows users to instruct an AI autonomous agent with target ICPs and messaging. The agent scales out using LangGraph to discover leads, enrich context, score them, and natively draft hyper-personalized copy for outbound outreach.
+This platform allows users to instruct an AI autonomous agent with target ICPs and messaging. The bounded LangGraph workflow previews synthetic leads and draft copy and stops before any delivery. See [dry-run controls and evidence](docs/DRY_RUN_SAFETY.md).
 
 ## Getting Started Locally
 

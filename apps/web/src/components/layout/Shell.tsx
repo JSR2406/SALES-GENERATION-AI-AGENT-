@@ -41,7 +41,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = () => {
     localStorage.removeItem('auth_token');
-    router.push('/login');
+    window.location.replace('/login'); // discard account-scoped client cache
   };
 
   return (
@@ -86,8 +86,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="glass p-4 rounded-xl flex items-center gap-3 relative group">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-violet-600 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold truncate">Janmejay Singh</p>
-              <p className="text-xs text-white/40 truncate">Pro Account</p>
+              <p className="text-sm font-semibold truncate">Signed-in account</p>
+              <p className="text-xs text-white/40 truncate">Dry-run workspace</p>
             </div>
             
             <button 
@@ -108,11 +108,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2 text-sm text-white/40">
             <span>Workspace</span>
             <span>/</span>
-            <span className="text-white">Main Organization</span>
+            <span className="text-white">Account workspace</span>
           </div>
           <div className="flex items-center gap-4">
              <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-             <span className="text-xs font-medium text-green-500/80">Agents Active</span>
+             <span className="text-xs font-medium text-green-500/80">Dry-run only</span>
           </div>
         </header>
 

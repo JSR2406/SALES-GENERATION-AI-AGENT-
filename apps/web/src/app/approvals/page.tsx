@@ -27,46 +27,13 @@ interface Draft {
   created_at: string;
 }
 
-// Fallback drafts for when the backend is offline
-const fallbackDrafts: Draft[] = [
-  {
-    id: '1',
-    lead_name: 'Sarah Chen',
-    company: 'Fieldwork Labs',
-    subject: 'Quick question about your CI/CD pipeline',
-    body: 'Hi Sarah,\n\nI noticed Fieldwork Labs recently raised Series A — congratulations! As you scale your engineering team, CI/CD bottlenecks often become the #1 velocity killer.\n\nWe help SaaS companies cut build times by 60% with intelligent caching. Would love to show you a 5-min demo.\n\nBest,\nThe Sales.AI Team',
-    score: 9.2,
-    status: 'pending',
-    created_at: '2 min ago'
-  },
-  {
-    id: '2',
-    lead_name: 'Marcus Lee',
-    company: 'Orbit Analytics',
-    subject: 'Reducing your data pipeline costs by 40%',
-    body: 'Hi Marcus,\n\nOrbit Analytics is doing incredible work in the analytics space. I imagine at your scale, data pipeline costs are a growing concern.\n\nOur platform has helped similar companies reduce infrastructure costs by 40% while improving query performance.\n\nWould a quick 10-min call make sense this week?\n\nCheers,\nThe Sales.AI Team',
-    score: 8.7,
-    status: 'pending',
-    created_at: '15 min ago'
-  },
-  {
-    id: '3',
-    lead_name: 'Jordan Walsh',
-    company: 'DataOps Inc.',
-    subject: 'Loved your talk at DevCon',
-    body: 'Hi Jordan,\n\nYour DevCon talk on observability was spot-on. We are building something that complements that vision — automated anomaly detection that plugs into existing monitoring stacks.\n\nWould love to get your take. Free for a quick chat?\n\nBest,\nThe Sales.AI Team',
-    score: 7.5,
-    status: 'pending',
-    created_at: '1 hour ago'
-  }
-];
-
 export default function ApprovalsPage() {
-  const { data: apiDrafts, isLoading } = useApprovals();
+  const { data: apiDrafts, isLoading, error: loadError } = useApprovals();
+  const [reviewError, setReviewError] = useState('');
   const approveMutation = useApproveMessage();
   const rejectMutation = useRejectMessage();
 
-  const drafts: Draft[] = apiDrafts?.length ? apiDrafts : fallbackDrafts;
+  const drafts: Draft[] = apiDrafts ?? [];
   const [selectedId, setSelectedId] = useState<string>(drafts[0]?.id);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
@@ -74,10 +41,12 @@ export default function ApprovalsPage() {
   const selected = activeDrafts.find((d: Draft) => d.id === selectedId) ?? activeDrafts[0];
 
   const handleApprove = async (id: string) => {
+    setReviewError('');
     try {
       await approveMutation.mutateAsync(id);
     } catch {
-      // Backend offline — just animate removal
+      setReviewError('Review was not saved. Refresh and retry.');
+      return;
     }
     setDismissed(prev => new Set(prev).add(id));
     const remaining = activeDrafts.filter((d: Draft) => d.id !== id);
@@ -85,10 +54,12 @@ export default function ApprovalsPage() {
   };
 
   const handleReject = async (id: string) => {
+    setReviewError('');
     try {
       await rejectMutation.mutateAsync(id);
     } catch {
-      // Backend offline — just animate removal
+      setReviewError('Review was not saved. Refresh and retry.');
+      return;
     }
     setDismissed(prev => new Set(prev).add(id));
     const remaining = activeDrafts.filter((d: Draft) => d.id !== id);
@@ -110,9 +81,10 @@ export default function ApprovalsPage() {
               {activeDrafts.length} pending
             </span>
           </div>
-          <p className="text-white/40 text-sm">Review and approve AI-generated outreach before sending.</p>
+          <p className="text-white/40 text-sm">Review fictional draft previews only. Outbound delivery is disabled.</p>
         </motion.div>
 
+        {(loadError || reviewError) && <p role="alert" className="text-red-400">{reviewError || 'Could not load drafts. No review was performed.'}</p>}
         {activeDrafts.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -123,7 +95,7 @@ export default function ApprovalsPage() {
               <CheckCircle2 className="w-8 h-8 text-emerald-400" />
             </div>
             <h2 className="text-2xl font-bold mb-2">All caught up!</h2>
-            <p className="text-white/40 max-w-md mx-auto">No pending drafts to review. Your agents will generate new ones as campaigns run.</p>
+            <p className="text-white/40 max-w-md mx-auto">No synthetic drafts available. Create a dry-run campaign or retry if the API is unavailable.</p>
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -253,7 +225,7 @@ export default function ApprovalsPage() {
                     ) : (
                       <CheckCircle2 className="w-5 h-5" />
                     )}
-                    Approve & Send
+                    Mark reviewed (no send)
                   </button>
                 </div>
               </motion.div>

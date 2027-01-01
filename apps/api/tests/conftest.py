@@ -8,6 +8,9 @@ import the real supabase package (which may have C extension
 incompatibilities on the host Python version).
 """
 import sys
+import os
+os.environ.setdefault('SUPABASE_URL', 'https://fixture.example.invalid')
+os.environ.setdefault('SUPABASE_KEY', 'synthetic-test-key')
 from unittest.mock import MagicMock, patch
 
 # ── Permanent sys.modules patches ─────────────────────────────────────────────

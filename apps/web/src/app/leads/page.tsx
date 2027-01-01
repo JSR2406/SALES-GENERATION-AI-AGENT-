@@ -28,14 +28,6 @@ interface Lead {
   created_at: string;
 }
 
-const fallbackLeads: Lead[] = [
-  { id: '1', full_name: 'Sarah Chen', company_name: 'Fieldwork Labs', title: 'CTO', qualification_score: 9.2, qualification_reason: 'Strong ICP match — Series A SaaS company with 50+ engineers', status: 'qualified', created_at: '2m ago' },
-  { id: '2', full_name: 'Marcus Lee', company_name: 'Orbit Analytics', title: 'VP Sales', qualification_score: 8.7, qualification_reason: 'High-growth analytics platform, actively hiring DevOps', status: 'qualified', created_at: '15m ago' },
-  { id: '3', full_name: 'Jordan Walsh', company_name: 'DataOps Inc.', title: 'Head of Growth', qualification_score: 7.5, qualification_reason: 'Mid-stage company, expanding into enterprise', status: 'draft_ready', created_at: '1h ago' },
-  { id: '4', full_name: 'Priya Sharma', company_name: 'CloudKraft', title: 'Engineering Lead', qualification_score: 6.2, qualification_reason: 'Small team, may not have budget yet', status: 'prospected', created_at: '2h ago' },
-  { id: '5', full_name: 'Alex Rivera', company_name: 'Synapse AI', title: 'CEO', qualification_score: 9.0, qualification_reason: 'AI-first company, perfect use case alignment', status: 'qualified', created_at: '3h ago' },
-  { id: '6', full_name: 'Emma Thompson', company_name: 'Nexus Cloud', title: 'VP Engineering', qualification_score: 8.1, qualification_reason: 'Enterprise cloud company scaling infrastructure team', status: 'draft_ready', created_at: '4h ago' },
-];
 
 const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
   prospected: { label: 'Prospected', color: 'text-blue-400', bg: 'bg-blue-500/10' },
@@ -48,15 +40,15 @@ const statusConfig: Record<string, { label: string; color: string; bg: string }>
 };
 
 export default function LeadsPage() {
-  const { data: apiLeads, isLoading } = useLeads();
+  const { data: apiLeads, isLoading, error } = useLeads();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
-  const leads: Lead[] = apiLeads?.length ? apiLeads : fallbackLeads;
+  const leads: Lead[] = apiLeads ?? [];
 
   const filtered = leads.filter((l: Lead) =>
-    l.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    l.company_name.toLowerCase().includes(searchQuery.toLowerCase())
+    (l.full_name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (l.company_name || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -70,7 +62,7 @@ export default function LeadsPage() {
         >
           <div>
             <p className="text-white/40 mb-1 text-sm font-medium">Pipeline</p>
-            <h1 className="text-3xl font-bold">Lead Explorer</h1>
+            <h1 className="text-3xl font-bold">Lead Explorer</h1><p className="text-white/40">New dry-run leads are fictional; historical records are not verified.</p>{error && <p role="alert">Could not load account leads.</p>}
           </div>
           <div className="flex gap-3">
             <button className="px-4 py-2.5 rounded-xl border border-white/10 glass hover:bg-white/10 transition-all text-sm font-medium flex items-center gap-2">
