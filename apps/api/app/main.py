@@ -5,8 +5,7 @@ from app.core.config import settings
 from app.api.router import api_router
 
 app = FastAPI(
-    title=settings.PROJECT_NAME,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json"
+    title=settings.PROJECT_NAME, openapi_url=f"{settings.API_V1_STR}/openapi.json"
 )
 
 # Allow Cross-Origin requests from the Frontend Dev Server and Production
@@ -19,6 +18,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
+
 
 @app.get("/api/health")
 async def health_check() -> dict:

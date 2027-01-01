@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class CampaignStatus(str, Enum):
     draft = "draft"
     running = "running"
@@ -7,9 +8,11 @@ class CampaignStatus(str, Enum):
     completed = "completed"
     failed = "failed"
 
+
 class SendingMode(str, Enum):
     manual_approval = "manual_approval"
     auto_send = "auto_send"
+
 
 class LeadStatus(str, Enum):
     discovered = "discovered"
@@ -22,6 +25,7 @@ class LeadStatus(str, Enum):
     rejected = "rejected"
     contacted = "contacted"
     replied = "replied"
+
 
 class OutreachStatus(str, Enum):
     drafting = "drafting"
