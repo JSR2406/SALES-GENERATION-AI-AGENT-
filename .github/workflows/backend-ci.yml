@@ -38,7 +38,7 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
         # If testing requires additional dependencies like pytest/flake8
-        pip install pytest flake8 black
+        pip install pytest flake8==7.5.0 black==26.12.0
         
     - name: Lint with Flake8
       working-directory: ./apps/api
@@ -58,4 +58,4 @@ jobs:
         SECRET_KEY: testing_key_only
       run: |
         # Assuming pytest is set up in apps/api/tests/
-        pytest
+        python -m pytest

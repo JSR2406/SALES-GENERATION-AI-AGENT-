@@ -1,35 +1,79 @@
-from typing import Optional
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
+"""JWT validation and owner-bound access for service-key-backed routes."""
+
 from uuid import UUID
-import uuid
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from jose import jwt, JWTError
+from app.core.config import settings
+from app.core.supabase import supabase
 
-from app.core.database import get_db
-from app.models.user import User
+bearer = HTTPBearer(auto_error=False)
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
-# Simplified mock auth dependency for local development since we don't have a real JWT implementation configured yet.
-# In a real app we decode the JWT, verify the signature, and extract the user.
-async def get_current_user(
-    db: AsyncSession = Depends(get_db), 
-    token: str = Depends(oauth2_scheme)
-) -> User:
-    # MOCK implementation: Return a default user
-    # Try linking to an existing user, else create a dummy
-    result = await db.execute(select(User).limit(1))
-    user = result.scalars().first()
-    
-    if not user:
-        # Provide a fallback context for prototyping
-        user = User(
-            id=uuid.UUID("00000000-0000-0000-0000-000000000000"),
-            email="admin@example.com",
-            hashed_password="fake",
-            full_name="Mock Admin"
+def require_configured_secret():
+    secret = settings.SECRET_KEY
+    if len(secret) < 32 or secret in {
+        "CHANGEME_IN_PRODUCTION",
+        "generate_a_secure_random_key_here",
+    }:
+        raise HTTPException(
+            status_code=503, detail="Authentication secret not configured"
         )
-        # Avoid saving dummy user if we aren't handling real migrations yet properly
-    
-    return user
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+) -> str:
+    if credentials is None or len(credentials.credentials) > 4096:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    require_configured_secret()
+    try:
+        payload = jwt.decode(
+            credentials.credentials,
+            settings.SECRET_KEY,
+            algorithms=["HS256"],
+            options={"require_exp": True, "require_sub": True},
+        )
+        owner = str(UUID(payload["sub"]))
+    except (JWTError, ValueError, TypeError, KeyError, AttributeError):
+        raise HTTPException(
+            status_code=401, detail="Invalid or expired session"
+        ) from None
+    response = (
+        supabase.table("users")
+        .select("id")
+        .eq("id", owner)
+        .eq("is_active", True)
+        .execute()
+    )
+    if not response.data:
+        raise HTTPException(status_code=401, detail="Invalid or expired session")
+    return owner
+
+
+def owned_campaign(db, campaign_id: str, owner: str):
+    rows = (
+        db.table("campaigns")
+        .select("*")
+        .eq("id", campaign_id)
+        .eq("user_id", owner)
+        .execute()
+        .data
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+    return rows[0]
+
+
+def campaign_ids(db, owner: str):
+    # Bounded account view. Pagination is a separate release gate.
+    rows = (
+        db.table("campaigns")
+        .select("id")
+        .eq("user_id", owner)
+        .order("created_at", desc=True)
+        .limit(100)
+        .execute()
+        .data
+    )
+    return [row["id"] for row in rows]

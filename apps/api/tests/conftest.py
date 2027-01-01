@@ -7,11 +7,17 @@ This ensures modules like app.core.supabase never attempt to
 import the real supabase package (which may have C extension
 incompatibilities on the host Python version).
 """
+
 import sys
+import os
+
+os.environ.setdefault("SUPABASE_URL", "https://fixture.example.invalid")
+os.environ.setdefault("SUPABASE_KEY", "synthetic-test-key")
 from unittest.mock import MagicMock, patch
 
 # ── Permanent sys.modules patches ─────────────────────────────────────────────
 # These must be registered before any app code is imported.
+
 
 def _make_supabase_mock():
     mock = MagicMock()
@@ -34,6 +40,7 @@ def _make_supabase_mock():
     mock.table.side_effect = table_side_effect
     return mock
 
+
 _supabase_client = _make_supabase_mock()
 
 # Patch supabase at sys.modules level permanently for this test session
@@ -53,8 +60,10 @@ sys.modules.setdefault("gotrue", MagicMock())
 # for testing purposes only.
 from passlib.context import CryptContext as _CryptContext
 
+
 class _TestCryptContext:
     """Lightweight stand-in for CryptContext that uses md5_crypt (pure Python)."""
+
     _ctx = _CryptContext(schemes=["md5_crypt"])
 
     def __init__(self, *args, **kwargs):
@@ -69,6 +78,8 @@ class _TestCryptContext:
         except Exception:
             return False
 
+
 # Patch both the security module's CryptContext reference and the class itself
 import app.core.security as _security_mod
+
 _security_mod.pwd_context = _TestCryptContext()

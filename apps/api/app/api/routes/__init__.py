@@ -6,10 +6,12 @@
 # app's router.py before any tests execute.
 import importlib, sys
 
+
 def _lazy_export(name):
     full = f"app.api.routes.{name}"
     if full in sys.modules:
         globals()[name] = sys.modules[full]
+
 
 for _mod in ("auth", "campaigns", "leads", "dashboard", "webhooks", "agent_logs"):
     _lazy_export(_mod)

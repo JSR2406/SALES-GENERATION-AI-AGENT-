@@ -2,14 +2,14 @@
 
 ![React](https://img.shields.io/badge/React-18-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.111-blue) ![LangGraph](https://img.shields.io/badge/LangGraph-Production-orange)
 
-## 🚀 Live Production Deployment
+## Historical deployment links (not verified for this revision)
 - **Web Application**: [https://web-m9w0vykcw-invicis-projects.vercel.app](https://web-m9w0vykcw-invicis-projects.vercel.app)
 - **API Backend**: [https://autonomous-agent-api.onrender.com](https://autonomous-agent-api.onrender.com)
 
-A modular, production-oriented multi-tenant SaaS for driving autonomous B2B cold outreach leveraging LLMs and Agentic Workflows.
+Current review checkpoint: authenticated dry-run campaign workflow using fictional fixtures. No real contact collection, paid model calls or outbound delivery. Historical URLs above are not evidence that the reviewed revision is deployed.
 
 ## Overview
-This platform allows users to instruct an AI autonomous agent with target ICPs and messaging. The agent scales out using LangGraph to discover leads, enrich context, score them, and natively draft hyper-personalized copy for outbound outreach.
+This platform allows users to instruct an AI autonomous agent with target ICPs and messaging. The bounded LangGraph workflow previews synthetic leads and draft copy and stops before any delivery. See [dry-run controls and evidence](docs/DRY_RUN_SAFETY.md).
 
 ## Getting Started Locally
 
@@ -54,3 +54,9 @@ Follow the **[Production Launch Checklist](./docs/PRODUCTION_LAUNCH_CHECKLIST.md
 Use test leads and draft-only workflows. Review provenance and authorization before any live outreach.
 
 For code review, open a scoped [issue](https://github.com/JSR2406/SALES-GENERATION-AI-AGENT-/issues) or [pull request](https://github.com/JSR2406/SALES-GENERATION-AI-AGENT-/pulls) with a reproducible case and the relevant verification result.
+
+### Frontend dependency audit (2027-01-01)
+
+The original frontend lock had 11 affected packages in the full npm audit (1 critical, 7 high, 3 moderate). Next 14.1.0 was replaced by React-18-compatible Next 15.5.31; Axios 1.23.0, PostCSS 8.5.35 (including its transitive copy), and compatible transitive updates were resolved into the lockfile. The resulting full npm audit reported zero known vulnerabilities at the time of the check. This is a dependency scan, not a guarantee of application security. The remote font request was removed in favor of the existing system-sans layout for offline builds; no agent/provider/outreach workflow changed.
+
+Frontend CI now runs the exact lockfile install, unsuppressed npm audit, TypeScript checks and real production build, replacing placeholder success logs. Backend synthetic tests remain the no-send/account-isolation gate; real service integration, credentials, deployment, and production load still require separate validation.

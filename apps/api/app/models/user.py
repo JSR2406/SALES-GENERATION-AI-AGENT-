@@ -4,6 +4,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy import Column, String, DateTime, Boolean
 from app.models.base import Base, generate_uuid
 
+
 class User(Base):
     __tablename__ = "users"
 
@@ -13,6 +14,6 @@ class User(Base):
     full_name = Column(String, nullable=True)
     company_name = Column(String, nullable=True)
     is_active = Column(Boolean, default=True)
-    
+
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

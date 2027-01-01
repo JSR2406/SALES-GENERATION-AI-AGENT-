@@ -16,6 +16,7 @@ const companySizes = ['1-50', '51-200', '201-500', '500+'];
 
 export default function CreateCampaign() {
   const [step, setStep] = useState(1);
+  const [createError, setCreateError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     industry: '',
@@ -30,10 +31,12 @@ export default function CreateCampaign() {
   const prevStep = () => setStep((prev: number) => prev - 1);
 
   const deployAgents = async () => {
+    setCreateError('');
     try {
       await createCampaign.mutateAsync(formData);
-    } catch (err) {
-      console.error("Backend unreachable, navigating anyway:", err);
+    } catch {
+      setCreateError("Campaign was not created. Sign in, check the input or retry.");
+      return;
     }
     window.location.href = '/dashboard';
   };
@@ -41,6 +44,7 @@ export default function CreateCampaign() {
   return (
     <Shell>
       <div className="max-w-4xl mx-auto space-y-12 pb-24">
+        {createError && <p role="alert" className="text-red-400">{createError}</p>}
         {/* Progress Bar */}
         <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden flex gap-2">
            {[1, 2, 3].map((s) => (
@@ -189,8 +193,8 @@ export default function CreateCampaign() {
                </div>
                
                <div>
-                  <h2 className="text-4xl font-black mb-4">Ready to Launch?</h2>
-                  <p className="text-white/40 max-w-md mx-auto">Our autonomous agents are primed and ready to start prospecting based on your strategy.</p>
+                  <h2 className="text-4xl font-black mb-4">Ready for a dry run?</h2>
+                  <p className="text-white/40 max-w-md mx-auto">Generate clearly fictional leads and draft previews. No contacts are collected or messages sent.</p>
                </div>
 
                <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
@@ -216,11 +220,11 @@ export default function CreateCampaign() {
                   {createCampaign.isPending ? (
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" />
-                      Deploying Agents...
+                      Preparing sample drafts...
                     </>
                   ) : (
                     <>
-                      Deploy Agents Now
+                      Run synthetic campaign
                       <Zap className="w-5 h-5 fill-white" />
                     </>
                   )}

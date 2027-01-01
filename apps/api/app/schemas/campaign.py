@@ -6,6 +6,7 @@ from datetime import datetime
 
 from app.models.enums import CampaignStatus, SendingMode
 
+
 class CampaignBase(BaseModel):
     campaign_name: str
     target_industries: Optional[List[str]] = None
@@ -17,14 +18,19 @@ class CampaignBase(BaseModel):
     sending_mode: SendingMode = SendingMode.manual_approval
     max_leads: int = 100
 
+
 class CampaignCreate(CampaignBase):
     # Enforce at least one target criteria logically or using Pydantic strictly
-    target_industries: List[str] = Field(default_factory=list, description="Must have at least one industry to target")
+    target_industries: List[str] = Field(
+        default_factory=list, description="Must have at least one industry to target"
+    )
+
 
 class CampaignUpdate(BaseModel):
     campaign_name: Optional[str] = None
     status: Optional[CampaignStatus] = None
     sending_mode: Optional[SendingMode] = None
+
 
 class CampaignResponse(CampaignBase):
     id: UUID

@@ -1,43 +1,59 @@
 from fastapi import APIRouter, Depends
 from app.core.supabase import supabase
-from app.api import deps
-from typing import Dict, Any
+from app.api.deps import get_current_user, campaign_ids
 
 router = APIRouter()
 
+
 @router.get("/stats")
-async def get_dashboard_stats():
-    """
-    Fetch top-level stats for the dashboard.
-    """
-    try:
-        # Get total leads
-        leads_res = supabase.table("leads").select("*", count="exact").execute()
-        total_leads = leads_res.count if leads_res.count else 0
-        
-        # Get total campaigns
-        campaigns_res = supabase.table("campaigns").select("*", count="exact").execute()
-        total_campaigns = campaigns_res.count if campaigns_res.count else 0
-        
-        # Get pending approvals (messages with status 'draft' or 'pending')
-        approvals_res = supabase.table("outreach_messages").select("*", count="exact").eq("status", "pending").execute()
-        pending_approvals = approvals_res.count if approvals_res.count else 0
-
-        # Get total messages sent
-        sent_res = supabase.table("outreach_messages").select("*", count="exact").eq("status", "sent").execute()
-        total_sent = sent_res.count if sent_res.count else 0
-
-        return {
-            "stats": [
-                {"label": "Total Leads Found", "value": str(total_leads), "change": "+12%", "trend": "up"},
-                {"label": "Campaigns Active", "value": str(total_campaigns), "change": "Stable", "trend": "neutral"},
-                {"label": "Pending Approvals", "value": str(pending_approvals), "change": "-5%", "trend": "down"},
-                {"label": "Total Sent", "value": str(total_sent), "change": "+18%", "trend": "up"}
-            ],
-            "recent_activity": [
-                {"id": 1, "type": "discovery", "title": "Lead discovery complete", "desc": "Found 42 new targets in SaaS Sector", "time": "2m ago"},
-                {"id": 2, "type": "draft", "title": "5 new email drafts", "desc": "Agents finished drafting for Q1 Growth campaign", "time": "15m ago"}
-            ]
+async def get_dashboard_stats(owner: str = Depends(get_current_user)):
+    ids = campaign_ids(supabase, owner)
+    leads = pending = sent = 0
+    if ids:
+        leads = (
+            supabase.table("leads")
+            .select("id", count="exact")
+            .in_("campaign_id", ids)
+            .execute()
+            .count
+            or 0
+        )
+        pending = (
+            supabase.table("outreach_messages")
+            .select("id", count="exact")
+            .in_("campaign_id", ids)
+            .eq("status", "pending_approval")
+            .execute()
+            .count
+            or 0
+        )
+        # Historical recorded sends, never synthesized by the dry-run workflow.
+        sent = (
+            supabase.table("outreach_messages")
+            .select("id", count="exact")
+            .in_("campaign_id", ids)
+            .eq("status", "sent")
+            .execute()
+            .count
+            or 0
+        )
+    stats = [
+        {
+            "label": label,
+            "value": str(value),
+            "change": "No trend measured",
+            "trend": "neutral",
         }
-    except Exception as e:
-        return {"error": str(e), "stats": [], "recent_activity": []}
+        for label, value in [
+            ("Recorded Leads", leads),
+            ("Campaigns", len(ids)),
+            ("Pending Approvals", pending),
+            ("Historical Sent", sent),
+        ]
+    ]
+    return {
+        "stats": stats,
+        "recent_activity": [],
+        "mode": "dry_run",
+        "delivery": "blocked",
+    }

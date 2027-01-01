@@ -15,26 +15,20 @@ interface LogEntry {
   created_at: string;
 }
 
-const mockLogs: LogEntry[] = [
-  { id: '1', node: 'prospect', status: 'completed', details: { leads_count: 5, status: 'prospecting_complete' }, created_at: new Date(Date.now() - 60000).toISOString() },
-  { id: '2', node: 'qualify', status: 'completed', details: { leads_count: 5, status: 'qualification_complete' }, created_at: new Date(Date.now() - 45000).toISOString() },
-  { id: '3', node: 'draft', status: 'completed', details: { leads_count: 5, status: 'drafting_complete' }, created_at: new Date(Date.now() - 30000).toISOString() },
-  { id: '4', node: 'send', status: 'completed', details: { leads_count: 5, status: 'sending_complete' }, created_at: new Date(Date.now() - 10000).toISOString() }
-];
 
 export default function AgentLogsPage() {
   const params = useParams();
   const campaignId = Array.isArray(params.id) ? params.id[0] : params.id;
   const { data: apiLogs, isLoading } = useCampaignLogs(campaignId || '');
 
-  const logs = apiLogs?.length ? apiLogs : mockLogs;
+  const logs = apiLogs ?? [];
 
   const getNodeIcon = (node: string) => {
     switch (node) {
       case 'prospect': return <SearchIcon className="w-5 h-5 text-blue-400" />;
       case 'qualify': return <TargetIcon className="w-5 h-5 text-amber-400" />;
       case 'draft': return <EditIcon className="w-5 h-5 text-violet-400" />;
-      case 'send': return <SendIcon className="w-5 h-5 text-emerald-400" />;
+      case 'send_gate': return <SendIcon className="w-5 h-5 text-emerald-400" />;
       default: return <Activity className="w-5 h-5 text-brand-400" />;
     }
   };
@@ -58,7 +52,7 @@ export default function AgentLogsPage() {
             <p className="text-white/40 mb-1 text-sm font-medium flex items-center gap-2">
               <Terminal className="w-4 h-4" /> Agent Console
             </p>
-            <h1 className="text-3xl font-bold">Execution Logs</h1>
+            <h1 className="text-3xl font-bold">Dry-run execution logs</h1>
           </div>
         </motion.div>
 
