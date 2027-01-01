@@ -58,4 +58,4 @@ jobs:
         SECRET_KEY: testing_key_only
       run: |
         # Assuming pytest is set up in apps/api/tests/
-        pytest
+        python -m pytest
