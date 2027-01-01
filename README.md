@@ -54,3 +54,9 @@ Follow the **[Production Launch Checklist](./docs/PRODUCTION_LAUNCH_CHECKLIST.md
 Use test leads and draft-only workflows. Review provenance and authorization before any live outreach.
 
 For code review, open a scoped [issue](https://github.com/JSR2406/SALES-GENERATION-AI-AGENT-/issues) or [pull request](https://github.com/JSR2406/SALES-GENERATION-AI-AGENT-/pulls) with a reproducible case and the relevant verification result.
+
+### Frontend dependency audit (2027-01-01)
+
+The original frontend lock had 11 affected packages in the full npm audit (1 critical, 7 high, 3 moderate). Next 14.1.0 was replaced by React-18-compatible Next 15.5.31; Axios 1.23.0, PostCSS 8.5.35 (including its transitive copy), and compatible transitive updates were resolved into the lockfile. The resulting full npm audit reported zero known vulnerabilities at the time of the check. This is a dependency scan, not a guarantee of application security. The remote font request was removed in favor of the existing system-sans layout for offline builds; no agent/provider/outreach workflow changed.
+
+Frontend CI now runs the exact lockfile install, unsuppressed npm audit, TypeScript checks and real production build, replacing placeholder success logs. Backend synthetic tests remain the no-send/account-isolation gate; real service integration, credentials, deployment, and production load still require separate validation.
